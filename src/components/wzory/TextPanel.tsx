@@ -22,6 +22,7 @@ const readText = (t: IText) => ({
 export default function TextPanel({ canvas, texts }: TextPanelProps) {
   const [active, setActive] = useState<IText | null>(null);
   const [values, setValues] = useState<ReturnType<typeof readText> | null>(null);
+  const [originals] = useState(() => texts.map((t) => t.text));
   const inputRef = useRef<HTMLTextAreaElement>(null);
 
   const sync = useCallback(() => {
@@ -70,6 +71,11 @@ export default function TextPanel({ canvas, texts }: TextPanelProps) {
     canvas.requestRenderAll();
   };
 
+  const finish = () => {
+    canvas.discardActiveObject();
+    canvas.requestRenderAll();
+  };
+
   if (texts.length === 0) {
     return (
       <p className="text-sm text-gray-600 leading-relaxed">
@@ -81,9 +87,13 @@ export default function TextPanel({ canvas, texts }: TextPanelProps) {
   if (!active || !values) {
     return (
       <div>
-        <p className="text-sm text-amber-900 bg-amber-50 rounded-lg px-3 py-2 mb-3">
-          Napisy są przykładowe. Kliknij napis i wpisz własny.
-        </p>
+        {texts.some((t, i) => t.text === originals[i]) ? (
+          <p className="text-sm text-amber-900 bg-amber-50 rounded-lg px-3 py-2 mb-3">
+            Napisy są przykładowe. Kliknij napis i wpisz własny.
+          </p>
+        ) : (
+          <p className="text-sm text-gray-600 mb-3">Kliknij napis, jeśli chcesz go jeszcze poprawić.</p>
+        )}
         <div className="flex flex-wrap md:flex-col gap-2">
           {texts.map((t, i) => (
             <button
@@ -158,6 +168,13 @@ export default function TextPanel({ canvas, texts }: TextPanelProps) {
           <button onClick={() => changeSize(values.size + 4)} aria-label="Powiększ napis" className={stepClass}>+</button>
         </div>
       </div>
+
+      <button
+        onClick={finish}
+        className="w-full px-4 py-2.5 rounded-lg border-2 border-amber-600 bg-white text-amber-800 text-sm font-medium hover:bg-amber-50"
+      >
+        {texts.length > 1 ? 'Gotowe, wróć do napisów' : 'Gotowe'}
+      </button>
 
       <p className="hidden md:block text-sm text-gray-600">Położenie zmienisz, przeciągając napis na opłatku.</p>
     </div>
