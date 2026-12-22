@@ -7,6 +7,7 @@ import { User } from '@supabase/supabase-js';
 import { CARD_WIDTH_PX, CARD_HEIGHT_PX, ProjectData } from '@/types';
 import { getCanvasDataUrl, exportCanvasToPdf } from '@/lib/pdf-export';
 import { applyShapeToCanvas } from '@/lib/canvas-shape';
+import { ensureProjectFonts } from '@/lib/fonts';
 import { supabase } from '@/lib/supabase-browser';
 import { isAllowedEmail } from '@/lib/auth-config';
 
@@ -118,13 +119,20 @@ export default function ProjektPage() {
     canvas.setZoom(scale);
 
     const json = typeof project.canvasJson === 'string' ? JSON.parse(project.canvasJson) : project.canvasJson;
-    canvas.loadFromJSON(json).then(() => {
+    let active = true;
+    const draw = async () => {
+      await ensureProjectFonts(json);
+      if (!active) return;
+      await canvas.loadFromJSON(json);
+      if (!active) return;
       applyShapeToCanvas(canvas, project.shape);
       canvas.renderAll();
       canvasRef.current = canvas;
-    });
+    };
+    draw();
 
     return () => {
+      active = false;
       canvas.dispose();
       if (container.contains(el)) container.removeChild(el);
     };

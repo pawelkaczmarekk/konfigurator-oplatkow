@@ -6,8 +6,8 @@ import FabricCanvas from '@/components/FabricCanvas';
 import SaveOrderButton from '@/components/SaveOrderButton';
 import SaveShareButton from '@/components/SaveShareButton';
 import { applyShapeToCanvas } from '@/lib/canvas-shape';
+import { ensureProjectFonts } from '@/lib/fonts';
 import { CARD_HEIGHT_PX, CARD_WIDTH_PX, ShapeConfig } from '@/types';
-import { ensureFont } from './fonts';
 import TextPanel from './TextPanel';
 import { ReadyTemplate } from './types';
 
@@ -57,8 +57,7 @@ export default function ReadyDesignEditor({ template, orderId, projectId, onChan
         if (!json) throw new Error('Wzór jest pusty');
         const nextShape: ShapeConfig = data.shapeConfig?.type ? data.shapeConfig : RECTANGLE;
 
-        const fonts = new Set<string>((json.objects ?? []).map((o: { fontFamily?: string }) => o.fontFamily).filter(Boolean));
-        await Promise.all([...fonts].map(ensureFont));
+        await ensureProjectFonts(json);
         if (abort.signal.aborted) return;
 
         await canvas.loadFromJSON(json, undefined, { signal: abort.signal });

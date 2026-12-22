@@ -51,14 +51,9 @@ function openProject(orderId: string): Promise<OpenedProject> {
 
 export default function WzoryPage() {
   return (
-    <>
-      {/* Czcionki użyte w szablonach, których nie ładuje główny layout. */}
-      {/* eslint-disable-next-line @next/next/no-page-custom-font */}
-      <link rel="stylesheet" precedence="default" href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Sacramento&display=swap" />
-      <Suspense fallback={<Splash hiding={false} />}>
-        <Wzory />
-      </Suspense>
-    </>
+    <Suspense fallback={<Splash hiding={false} />}>
+      <Wzory />
+    </Suspense>
   );
 }
 

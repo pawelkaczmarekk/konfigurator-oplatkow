@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Canvas, IText } from 'fabric';
-import { ensureFont, FONT_GROUPS } from './fonts';
+import { ensureFont, FONT_GROUPS } from '@/lib/fonts';
 
 const MIN_SIZE = 12;
 const MAX_SIZE = 300;
